@@ -1,0 +1,74 @@
+{
+    "slug":  "demo_kape",
+    "series":  "Kape at Buwan",
+    "episode":  1,
+    "episodeTitle":  "",
+    "nextEpisode":  2,
+    "nextTitle":  "Ang Huling Sip",
+    "titleFill":  "#8fe3ff",
+    "out":  "outputs/demo_kape_Ep1.mp4",
+    "audio":  "audio/work/mix_final.wav",
+    "audioMix":  {
+                     "voGainDb":  0
+                 },
+    "audioIntro":  2.2,
+    "audioGap":  0.28,
+    "audioOutro":  2.9,
+    "actors":  {
+                   "eli":  "eli",
+                   "mia":  "mia"
+               },
+    "sets":  "js/sets.js",
+    "rig":  "/engine/js/rig.js",
+    "shots":  [
+                  "js/shots.js"
+              ],
+    "nightSets":  [
+                      "stage_night"
+                  ],
+    "goldSets":  [
+                     "stage_dawn"
+                 ],
+    "grades":  {
+                   "stage_dawn":  {
+                                      "f":  "saturate(1.14) contrast(1.08)",
+                                      "bloom":  0.16,
+                                      "tint":  [
+                                                   "rgba(255,168,92,0.34)",
+                                                   "rgba(64,52,128,0.36)"
+                                               ]
+                                  },
+                   "stage_night":  {
+                                       "f":  "saturate(1.15) contrast(1.08) brightness(1.02)",
+                                       "bloom":  0.30,
+                                       "tint":  [
+                                                    "rgba(34,50,130,0.42)",
+                                                    "rgba(255,150,90,0.24)"
+                                                ]
+                                   }
+               },
+    "qaTimes":  [
+                    1.4,
+                    4.4,
+                    7.6,
+                    10.6,
+                    12.95,
+                    15.4,
+                    18.6
+                ],
+    "qaStrip":  [
+                    0.7,
+                    1.9,
+                    3.6,
+                    5.2,
+                    7.2,
+                    9.3,
+                    10.4,
+                    11.6,
+                    13,
+                    14.8,
+                    16.3,
+                    17.8,
+                    19
+                ]
+}
