@@ -27,6 +27,7 @@ engine/                 generic runtime (shared by every project)
   js/timing.js          TD.data, SHOTS[], caption/word helpers (talk, speaking, P/W/We/Q)
   js/rig.js             ink actor rig: makeActor('eli'|'mia'|'bea'|'doc'), poseStand/Walk/Sit, mixPose, blinkAt
   js/fx.js              2D overlay FX: titleText, hearts, sparkle, bubbles, rain, petals, ...
+  js/camera.js          camera rig math: orbit(keys, lt) driver + traumaShake(t, trauma) smooth noise
   js/util.js            math + three.js kit (Kit, makeSky, glowSprite, canvasTex, ...)
   vendor/three.module.js
 projects/
@@ -74,6 +75,9 @@ Then edit, in your project folder:
 - `js/sets.js` — add set makers to `makers` in `buildSets(scene)`. Each returns `{ g, fog:{c,n,f}, hemi:[top,ground,int], sun:{c,i,p,t,sh}, exposure, userData }`. A new mood = copy `buildStage` and vary lighting.
 - `js/shots.js` — push shots with contiguous times summing to `timing.json.total`. Inside `run(lt, t, u, dur, A)`:
   - `A.key(lt, [[lt, x,y,z, lx,ly,lz, fov, roll?], ...])` or `A.cam(...)` to move camera
+  - `A.orbit(lt, [[lt, tx,ty,tz, yaw,pitch,dist, fov, roll?], ...])` — orbit/boom rig around a target (yaw 0 = front, yaw > 0 = orbit right, pitch > 0 = crane above, dist = boom length); smooth easing between keys
+  - `A.shake(trauma)` — trauma-based impact shake (trauma² falloff, smooth Perlin-style noise, camera-space x/y/yaw/pitch/roll; call per frame with your decaying value)
+  - `A.zoom(z, x, y)` — 2D punch-in zoom around a screen focus point (e.g. `A.proj(...)` of the impact spot)
   - `A.show('eli', x, y, z)` returns actor (`setPose`, `face(expr, mouth, blink)`), `A.hide('eli')`
   - `A.ov(g => {...})` 2D overlay (use `titleText`, `floatHearts`, ...), `A.fade(a)`, `A.flash(a)`, `A.rain(a, heavy)`, `A.petals(a)`
   - strings: `PROJECT.series`, `PROJECT.episode`, `PROJECT.nextEpisode`, `PROJECT.nextTitle`, `PROJECT.titleFill`

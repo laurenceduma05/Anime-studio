@@ -5,6 +5,7 @@ import { clamp, clamp01, seg, smooth } from './util.js';
 import { TD, SHOTS, captions } from './timing.js';
 import { PROJECT } from './project.js';
 import { rainOverlay, petalsOverlay } from './fx.js';
+import { orbit, traumaShake } from './camera.js';
 
 const W = 1080, H = 1920;
 const out = document.getElementById('out');
@@ -68,6 +69,9 @@ const C = {
     }
     const k = keys[keys.length - 1]; return C.cam(k[1], k[2], k[3], k[4], k[5], k[6], k[7] || 38, k[8] || 0);
   },
+  orbit(lt, keys) { const k = orbit(keys, lt); return C.cam(k.x, k.y, k.z, k.tx, k.ty, k.tz, k.fov, k.roll); },
+  shake(a) { FX.trauma = Math.max(FX.trauma, clamp01(a)); },
+  zoom(z, x = 540, y = 960) { if (z > FX.zoom) { FX.zoom = z; FX.zoomAt = [x, y]; } },
   show(kind, x, y, z, opts = {}) { const a = ACT[kind]; if (!a) throw new Error('no actor ' + kind); a.place(x, y, z, opts); return a; },
   hide(kind) { ACT[kind].root.visible = false; },
   ov(fn) { FX.ov.push(fn); },
@@ -134,17 +138,27 @@ function renderAt(t) {
   const lt = t - shot.t0, dur = shot.t1 - shot.t0, u = clamp01(lt / Math.max(0.001, dur));
   useSet(shot.set);
   for (const k of Object.keys(ACT)) ACT[k].root.visible = false;
-  FX = { rain: 0, heavy: false, petals: 0, fade: 0, flash: 0, ov: [] };
+  FX = { rain: 0, heavy: false, petals: 0, fade: 0, flash: 0, ov: [], trauma: 0, zoom: 1, zoomAt: [540, 960] };
   // default camera (shots override)
   C.cam(0, 1.25, 6.5, 0, 1.0, 0, 38, 0);
   shot.run(lt, t, u, dur, A, shot);
+  if (FX.trauma > 0) {
+    const s = traumaShake(t, FX.trauma);
+    cam.translateX(s.x); cam.translateY(s.y); cam.rotateX(s.pitch); cam.rotateY(s.yaw); cam.rotateZ(s.roll);
+    cam.updateMatrixWorld();
+  }
   for (const k of Object.keys(ACT)) if (ACT[k].root.visible) ACT[k].billboard(cam);
   renderer.render(scene, cam);
   // ---- post: grade filter -> soft bloom -> split-tone tint ----
   const gr = GRADES[shot.set] || {};
   ctx2d.setTransform(1, 0, 0, 1, 0, 0);
   ctx2d.filter = gr.f || 'saturate(1.08) contrast(1.04)';
-  ctx2d.drawImage(renderer.domElement, 0, 0);
+  if (FX.zoom > 1.001) {
+    // 2D punch-in zoom around a screen focus point
+    ctx2d.fillStyle = '#04060c'; ctx2d.fillRect(0, 0, W, H);
+    ctx2d.save(); ctx2d.translate(FX.zoomAt[0], FX.zoomAt[1]); ctx2d.scale(FX.zoom, FX.zoom); ctx2d.translate(-FX.zoomAt[0], -FX.zoomAt[1]);
+    ctx2d.drawImage(renderer.domElement, 0, 0); ctx2d.restore();
+  } else ctx2d.drawImage(renderer.domElement, 0, 0);
   ctx2d.filter = 'none';
   if (gr.bloom) {
     bAc.setTransform(1, 0, 0, 1, 0, 0); bAc.clearRect(0, 0, 270, 480);
