@@ -33,7 +33,9 @@ if (-not $NoAudio -and -not $Audio) {
   if (Test-Path $cand) { $Audio = $cand } else { $NoAudio = $true }
 }
 if (-not $NoAudio -and -not (Test-Path $Audio)) { throw "missing audio $Audio" }
-$exe = Join-Path $repo "renderer\target\release\rust_renderer.exe"
+$exe = Join-Path $repo "renderer\bin\rust_renderer.exe"
+if (-not (Test-Path $exe)) { $exe = Join-Path $repo "renderer\target\release\rust_renderer.exe" }
+if (-not (Test-Path $exe)) { throw "missing rust_renderer.exe - build it: cd renderer; cargo build --release" }
 $cap = Join-Path $repo "tools\capture.js"
 $ffmpeg = "C:\Users\laure\tools\ffmpeg\ffmpeg.exe"
 $env:ANIM_PROJECT = $Project
