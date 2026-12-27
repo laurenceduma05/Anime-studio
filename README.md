@@ -72,7 +72,7 @@ powershell -File tools\render.ps1 -Project alon_at_buwan
 
 Then edit, in your project folder:
 - `project.json` — series/episode/next-title strings, `titleFill`, `actors`, `nightSets`, `goldSets`, `grades`, `out`, `audio`, `qaTimes`, `qaStrip`.
-- `js/sets.js` — add set makers to `makers` in `buildSets(scene)`. Each returns `{ g, fog:{c,n,f}, hemi:[top,ground,int], sun:{c,i,p,t,sh}, exposure, userData }`. A new mood = copy `buildStage` and vary lighting.
+- `js/sets.js` — add set makers to `makers` in `buildSets(scene)`. Each returns `{ g, fog:{c,n,f}, hemi:[top,ground,int], sun:{c,i,p,t,sh}, rim:{c,i,p}, fill:{c,i,p,dist}, exposure, userData }`. `rim` adds a cool/warm backlight; `fill` adds a colored face-fill point light.
 - `js/shots.js` — push shots with contiguous times summing to `timing.json.total`. Inside `run(lt, t, u, dur, A)`:
   - `A.key(lt, [[lt, x,y,z, lx,ly,lz, fov, roll?], ...])` or `A.cam(...)` to move camera
   - `A.orbit(lt, [[lt, tx,ty,tz, yaw,pitch,dist, fov, roll?], ...])` — orbit/boom rig around a target (yaw 0 = front, yaw > 0 = orbit right, pitch > 0 = crane above, dist = boom length); smooth easing between keys
@@ -134,6 +134,7 @@ Source, assets, three.js and the prebuilt Rust renderer are in the repo. These e
 | puppeteer-core | drives Edge | `C:\Users\laure\tools\node_modules` (`capture.js`, `shot.js`) | `mkdir C:\Users\laure\tools; cd C:\Users\laure\tools; npm init -y; npm i puppeteer-core` |
 | FFmpeg + ffprobe 9.1 | H.264/AAC encode, probes, QA, VO/SFX mix | `C:\Users\laure\tools\ffmpeg\ffmpeg.exe` (`render.ps1`, `qa.ps1`, `build_vo.ps1`, `mix_audio.ps1`, `sheet.ps1`) | https://www.gyan.dev/ffmpeg/builds/ (essentials) |
 | Rust renderer | JPEG frames → ffmpeg pipe | `renderer\bin\rust_renderer.exe` (committed prebuilt; `render.ps1` falls back to `renderer\target\release\`) | already in repo. Only to rebuild: install Rust (https://rustup.rs) then `cd renderer; cargo build --release` |
+| Sprite Fusion normals | Generate normal maps from PNG sprites/sheets/animations for future 2.5D lighting | `tools\spritefusion-sprite-normals\` (MIT, Rust CLI) | already in repo; build with `cd tools\spritefusion-sprite-normals; cargo build --release --locked` |
 | three.js r170 | 3D sets | vendored `engine/vendor/three.module.js` (MIT) | already in repo, no install |
 | Python 3 + whisper.cpp (WSL, optional) | word alignment only (`tools/whisper.sh`, `projects/pitong_taon/tools/align_ep1.py`) | WSL ears dir, override with `WHISPER_DIR` | whisper.cpp + ggml model; **not needed** for preview/QA/render |
 

@@ -80,6 +80,12 @@ export function drawFace(g, R, expr, o = {}) {
     if (open) talkMouth(g, R, my, o.talk, lw); else smile(R * 0.20, R * 0.16);
     blush(); return;
   }
+  if (expr === 'laughing') {
+    arcEye(-es, ey, R * 0.14, true); arcEye(es, ey, R * 0.14, true);
+    brow(-1, -R * 0.32, -R * 0.24, lw * 0.8); brow(1, -R * 0.32, -R * 0.24, lw * 0.8);
+    openO(R * 0.19, R * 0.17);
+    blush(); return;
+  }
   if (expr === 'cryclosed') {
     arcEye(-es, ey, R * 0.13, false); arcEye(es, ey, R * 0.13, false);
     brow(-1, -R * 0.33, -R * 0.18); brow(1, -R * 0.33, -R * 0.18);
@@ -627,6 +633,44 @@ export function poseWalk(t, o = {}) {
   }
   return Object.assign(pose, o.pose || {});
 }
+export function poseCry(t, seed = 0, o = {}) {
+  const base = poseStand(t, seed, o);
+  const strength = o.strength === undefined ? 1 : o.strength;
+  const shiver = Math.sin(t * 13.5 + seed * 2.7);
+  const deep = Math.sin(t * 7.2 + seed * 1.9);
+  const sob = Math.pow(Math.max(0, Math.sin(t * 2.4 + seed)), 2);
+  return Object.assign(base, {
+    bobX: (shiver * 9 + 3 * Math.sin(t * 21.0 + seed)) * strength,
+    bobY: (-18 * sob - 3 * deep) * strength + (o.bobY || 0),
+    lean: (0.035 * shiver + 0.018 * deep) * strength + (o.lean || 0),
+    torso: (0.035 * shiver - 0.025 * sob) * strength,
+    squash: 1 - 0.018 * sob * strength,
+    head: (0.075 * shiver + 0.018 * deep) * strength,
+    armL: [0.42 - 0.12 * sob, 1.30 + 0.22 * Math.sin(t * 10.5 + seed)],
+    armR: [0.42 + 0.12 * sob, 1.30 - 0.22 * Math.sin(t * 10.5 + seed)],
+    legL: [0.02 + 0.018 * deep * strength, 0.04 - 0.028 * shiver * strength],
+    legR: [0.02 - 0.018 * deep * strength, 0.04 + 0.028 * shiver * strength],
+    wind: o.wind === undefined ? 0.45 : o.wind,
+  }, o.pose || {});
+}
+
+export function poseLaugh(t, seed = 0, o = {}) {
+  const base = poseStand(t, seed, o);
+  const strength = o.strength === undefined ? 1 : o.strength;
+  const beat = Math.pow(Math.max(0, Math.sin(t * 5.8 + seed)), 1.2);
+  const sway = Math.sin(t * 5.8 + seed + 0.8);
+  return Object.assign(base, {
+    bobX: 4.5 * sway * strength,
+    bobY: -12 * beat * strength,
+    torso: -0.05 * beat * strength,
+    squash: 1 - 0.045 * beat * strength,
+    head: 0.08 * sway * strength,
+    armL: [0.15 + 0.62 * beat, 0.65 - 0.35 * beat],
+    armR: [-0.15 - 0.62 * beat, 0.65 - 0.35 * beat],
+    legL: [0.02 - 0.04 * beat, 0.04], legR: [0.02 - 0.04 * beat, 0.04],
+  }, o.pose || {});
+}
+
 export function poseSit(t, seed = 0, o = {}) {
   const br = Math.sin(t * 1.6 + seed * 2.3);
   const pose = {

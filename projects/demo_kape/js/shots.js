@@ -2,13 +2,13 @@
 // Times must stay contiguous and end at timing.json total.
 import { SHOTS } from '/engine/js/timing.js';
 import { PROJECT } from '/engine/js/project.js';
-import { poseStand, poseWalk, mixPose, blinkAt } from '/engine/js/rig.js';
+import { poseStand, poseWalk, poseCry, poseLaugh, mixPose, blinkAt } from '/engine/js/rig.js';
 import { clamp01, lerp, seg, smooth, backOut } from '/engine/js/util.js';
 import { titleText, floatHearts, sparkle, ringGlow } from '/engine/js/fx.js';
 
 const TITLE = () => String(PROJECT.series || 'NEW SERIES').toUpperCase();
 const FILL = () => PROJECT.titleFill || '#ffd84a';
-function face(a, expr, t, seed = 0.3) { a.face(expr, 0, blinkAt(t, seed)); }
+function face(a, expr, t, seed = 0.3, tears = false, tearFall = 0) { a.face(expr, 0, blinkAt(t, seed), tears, tearFall); }
 
 function fireflies(g, t, n, alpha) {
   for (let i = 0; i < n; i++) {
@@ -128,19 +128,13 @@ SHOTS.push({
     const up = smooth(seg(lt, 0.15, 1.05)) * (1 - 0.4 * smooth(seg(lt, 1.6, 2.3)));
     const hit = smooth(seg(lt, 1.06, 1.14)) * (1 - smooth(seg(lt, 1.14, 1.9)));
     const eli = A.show('eli', -0.34, 0, 0.45);
-    eli.setPose(poseStand(t, 0.3, { pose: {
-      torso: 0.03 * up, head: 0.035 * Math.sin(t * 1.2) - 0.03 * up,
-      armR: [0.1 + 0.8 * up + 0.05 * hit, 0.16 - 2.36 * up - 0.06 * hit],
-    } }));
+    eli.setPose(mixPose(poseStand(t, 0.3), poseCry(t, 0.3, { strength: lt > 1.0 ? 1.18 : 0.55 }), lt > 1.0 ? 1 : 0.55));
     eli.setProp('R', { name: 'cup', dy: 16, dx: 0, rot: -3.1 * up });
-    face(eli, lt > 1.0 ? 'happy' : 'smile', t, 0.3);
+    face(eli, lt > 1.0 ? 'crying' : 'sad', t, 0.3, true, ((lt * 1.8) % 1));
     const mia = A.show('mia', 0.42, 0, 0.55);
-    mia.setPose(poseStand(t, 1.1, { pose: {
-      torso: -0.03 * up, head: -0.035 * Math.sin(t * 1.2) + 0.03 * up,
-      armL: [0.1 + 0.8 * up + 0.05 * hit, 0.16 + 2.84 * up + 0.06 * hit],
-    } }));
+    mia.setPose(mixPose(poseStand(t, 1.1), poseLaugh(t, 1.1, { strength: lt > 1.0 ? 1.15 : 0.55 }), lt > 1.0 ? 1 : 0.55));
     mia.setProp('L', { name: 'cupGreen', dy: 16, dx: 0, rot: -3.1 * up });
-    face(mia, lt > 1.0 ? 'happy' : 'smile', t, 0.62);
+    face(mia, lt > 1.0 ? 'laughing' : 'smile', t, 0.62);
     // impact: quick punch-in on the cups, white flash, trauma shake decaying
     const pr = A.proj(0.04, 1.46, 0.5);
     const punch = smooth(seg(lt, 1.08, 1.2)) * (1 - smooth(seg(lt, 1.24, 1.95)));
@@ -169,11 +163,11 @@ SHOTS.push({
       [2.8, 0.0, 1.00, 0.5, 0.28, 0.13, 5.7, 36, 0],
     ]);
     const eli = A.show('eli', -0.38, 0, 0.45);
-    eli.setPose(poseStand(t, 0.3, { pose: { head: 0.04 * Math.sin(t * 1.1), armR: [1.75 + 0.16 * Math.sin(t * 7), 0.3] } }));
-    face(eli, 'happy', t, 0.3);
+    eli.setPose(poseLaugh(t, 0.3, { strength: 0.9 }));
+    face(eli, 'laughing', t, 0.3);
     const mia = A.show('mia', 0.46, 0, 0.55);
-    mia.setPose(poseStand(t, 1.1, { pose: { head: -0.04 * Math.sin(t * 1.1), armL: [0.14, 0.6], armR: [0.14, 0.6] } }));
-    face(mia, 'happy', t, 0.62);
+    mia.setPose(poseCry(t, 1.1, { strength: lt > 1.1 ? 1.22 : 0.55 }));
+    face(mia, lt > 1.1 ? 'crying' : 'sad', t, 0.62, lt > 1.1, ((lt * 1.5) % 1));
     A.ov((g) => {
       fireflies(g, t, 22, 0.85);
       floatHearts(g, t, 14.4, 5, 540, 1020, 44, '#ff6a8a', 2.2);
@@ -192,11 +186,11 @@ SHOTS.push({
       [3.2, 0.0, 1.92, 0.2, -0.10, 0.16, 6.1, 36, 0],
     ]);
     const eli = A.show('eli', -0.42, 0, 0.4);
-    eli.setPose(poseStand(t, 0.3, { pose: { head: 0.03 * Math.sin(t * 1.1), armR: [1.75 + 0.12 * Math.sin(t * 6), 0.3] } }));
-    face(eli, 'happy', t, 0.3);
+    eli.setPose(poseCry(t, 0.3, { strength: lt > 1.0 ? 1.25 : 0.55 }));
+    face(eli, lt > 1.0 ? 'crying' : 'sad', t, 0.3, lt > 1.0, ((lt * 1.8) % 1));
     const mia = A.show('mia', 0.48, 0, 0.5);
-    mia.setPose(poseStand(t, 1.1, { pose: { head: -0.03 * Math.sin(t * 1.1), armL: [0.14, 0.6], armR: [0.14, 0.6] } }));
-    face(mia, 'happy', t, 0.62);
+    mia.setPose(poseLaugh(t, 1.1, { strength: 1.0 }));
+    face(mia, 'laughing', t, 0.62);
     A.ov((g) => {
       fireflies(g, t, 16, 0.7);
       const a1 = smooth(seg(lt, 0.15, 0.75));

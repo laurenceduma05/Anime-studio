@@ -43,7 +43,7 @@ function buildStage(night) {
     K.box(0.12, 0.5, 0.45, '#3d3a4a', 1.55, 0.25, -1.2); K.box(0.12, 0.5, 0.45, '#3d3a4a', 3.05, 0.25, -1.2);
     stringLights(g, K, -4.4, 4.4, 3.65, 0.65, -2.1, 19);
     for (const [x, y, z, s] of [[-3.3, 0.35, 2.5, 1.2], [3.4, 0.3, 2.3, 1.1]]) K.sph(s, '#16233f', x, y, z, { rough: 1, flat: true, seg: 7, seg2: 5, sy: 0.8, shadow: false });
-    return { g, fog: { c: 0x0c1226, n: 9, f: 26 }, hemi: ['#4a5a92', '#141a30', 0.62], sun: { c: '#8aa0ff', i: 0.8, p: [3, 4.5, 4], t: [0, 1, 0], sh: 6 }, exposure: 1.16, userData: {} };
+    return { g, fog: { c: 0x0c1226, n: 9, f: 26 }, hemi: ['#6478b5', '#101526', 0.72], sun: { c: '#9cb2ff', i: 1.02, p: [3, 5.2, 4], t: [0, 1, 0], sh: 6 }, rim: { c: '#76b8ff', i: 1.55, p: [-3.8, 4.8, 2.5] }, fill: { c: '#ffb96a', i: 7.5, p: [-2.4, 2.8, -0.8], dist: 9 }, exposure: 1.20, userData: {} };
   }
   g.add(makeSky('#3f6fc8', '#ff9a5a', '#ffd88a'));
   K.plane(14, 14, '#c9a27a', 0, 0, 0, { rx: -Math.PI / 2, rough: 0.92 });
@@ -60,7 +60,7 @@ function buildStage(night) {
   K.plant(-2.7, 0, -1.75, 1.1); K.plant(3.3, 0, -1.9, 1.0);
   for (const [x, y, z, s] of [[-3.7, 0.26, 2.5, 1.0], [3.4, 0.3, 2.2, 1.05]]) K.sph(s, '#2f7a4c', x, y, z, { rough: 1, flat: true, seg: 7, seg2: 5, sy: 0.8, shadow: false });
   g.add(K.light('#ffd9a0', 14, -2.5, 3.0, 2.5, { dist: 10 }));
-  return { g, fog: { c: 0xffb680, n: 12, f: 34 }, hemi: ['#ffe6c8', '#6a5a7a', 0.85], sun: { c: '#ffd2a0', i: 2.2, p: [-3, 5, 4], t: [0, 1, 0], sh: 7 }, exposure: 1.05, userData: {} };
+  return { g, fog: { c: 0xffb680, n: 12, f: 34 }, hemi: ['#fff0d2', '#62506d', 0.95], sun: { c: '#ffd09a', i: 2.55, p: [-3.4, 5.6, 4.2], t: [0, 1, 0], sh: 7 }, rim: { c: '#ffb56a', i: 1.65, p: [3.2, 4.2, -2.8] }, fill: { c: '#8db7ff', i: 4.8, p: [2.4, 2.8, 2.0], dist: 10 }, exposure: 1.10, userData: {} };
 }
 
 let SETS = null;

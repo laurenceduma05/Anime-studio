@@ -25,6 +25,7 @@ sun.shadow.camera.left = -5; sun.shadow.camera.right = 5; sun.shadow.camera.top 
 sun.shadow.camera.near = 0.5; sun.shadow.camera.far = 30; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02;
 scene.add(sun); scene.add(sun.target);
 const rim = new THREE.DirectionalLight(0xffffff, 0); scene.add(rim); scene.add(rim.target);
+const fill = new THREE.PointLight(0xffffff, 0, 12, 2); scene.add(fill);
 // per-set data comes from project.json
 let NIGHT_SETS = {}, GOLD_SETS = {}, GRADES = {};
 const bA = document.createElement('canvas'); bA.width = 270; bA.height = 480; const bAc = bA.getContext('2d');
@@ -50,7 +51,14 @@ function useSet(name) {
   hemi.intensity = hm[2] * (night ? 0.92 : 0.8);
   rim.color.set(night ? '#7fa8ff' : gold ? '#ffb070' : '#fff0dc');
   rim.intensity = night ? 1.15 : gold ? 1.45 : 0.95;
-  rim.position.set(-su.p[0], su.p[1] * 0.55, -su.p[2] * 0.8); rim.target.position.set(su.t[0], su.t[1], su.t[2]);
+  const rm = s.rim || { c: rim.color.getHexString(), i: rim.intensity, p: [-su.p[0], su.p[1] * 0.55, -su.p[2] * 0.8] };
+  rim.color.set(rm.c || '#ffffff'); rim.intensity = rm.i === undefined ? rim.intensity : rm.i;
+  rim.position.set(rm.p ? rm.p[0] : -su.p[0], rm.p ? rm.p[1] : su.p[1] * 0.55, rm.p ? rm.p[2] : -su.p[2] * 0.8);
+  rim.target.position.set(su.t[0], su.t[1], su.t[2]);
+  const fl = s.fill || { c: '#ffffff', i: 0, p: [0, 2, 2], dist: 12 };
+  fill.color.set(fl.c || '#ffffff'); fill.intensity = fl.i || 0;
+  fill.position.set((fl.p || [0, 2, 2])[0], (fl.p || [0, 2, 2])[1], (fl.p || [0, 2, 2])[2]);
+  fill.distance = fl.dist || 12;
   return s;
 }
 
