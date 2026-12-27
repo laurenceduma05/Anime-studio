@@ -32,10 +32,10 @@ SHOTS.push({
   t0: 2.8, t1: 6.4, set: 'stage_dawn', name: 'walk in',
   run(lt, t, u, dur, A) {
     A.key(lt, [[0, 0.0, 1.3, 6.5, 0, 1.05, 0.3, 38], [3.6, 0.15, 1.25, 5.9, -0.05, 1.0, 0.3, 37]]);
-    const wx = lerp(-1.7, -0.25, smooth(seg(lt, 0.3, 2.7)));
-    const wa = 1 - smooth(seg(lt, 2.45, 3.05));
+    const wx = lerp(-1.75, 0.15, smooth(seg(lt, 0.25, 2.6)));
+    const wa = 1 - smooth(seg(lt, 2.5, 3.05));
     const eli = A.show('eli', wx, 0, 0.4);
-    eli.setPose(mixPose(poseStand(t, 0.3), poseWalk(t, { speed: 1.3, bob: 8, legAmp: 0.26 }), wa));
+    eli.setPose(mixPose(poseStand(t, 0.3), poseWalk(t, { speed: 1.12, legAmp: 0.38, bob: 12, lean: -0.025 }), wa));
     face(eli, lt < 1.4 ? 'smile' : 'happy', t, 0.3);
     A.fade(1 - smooth(seg(lt, 0, 0.35)));
   }

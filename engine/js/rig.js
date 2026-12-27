@@ -554,29 +554,34 @@ export function poseStand(t, seed = 0, o = {}) {
     legL: [0.02, 0.04], legR: [0.02, 0.04],
   }, o.pose || {});
 }
-// v2.1 front-facing walk cycle: continuous hip swing (no pop), knee folds only on the back/lift phase,
-// grounded double-bob, counter-swinging arms (or carry arms)
+// front-facing walk cycle (v3): one stance leg stays planted straight, the swing leg lifts with a knee fold,
+// weight shifts over the stance foot, double-support dip, opposite arm swings forward with a bent elbow
 export function poseWalk(t, o = {}) {
-  const sp = o.speed === undefined ? 1.35 : o.speed;
+  const sp = o.speed === undefined ? 1.1 : o.speed;
   const ph = t * TAU * sp + (o.phase || 0);
-  const s = Math.sin(ph), c = Math.cos(ph);
-  const A = o.legAmp === undefined ? 0.30 : o.legAmp, K = o.kneeAmp === undefined ? 0.62 : o.kneeAmp;
-  const kR = K * Math.pow(Math.max(0, -Math.sin(ph - 0.45)), 1.3);
-  const kL = K * Math.pow(Math.max(0, Math.sin(ph - 0.45)), 1.3);
-  const lift = Math.max(0, c);            // crest of each step
+  const c = Math.cos(ph);
+  const A = o.legAmp === undefined ? 0.38 : o.legAmp, K = o.kneeAmp === undefined ? 0.60 : o.kneeAmp;
+  const wR = Math.pow(Math.max(0, c), 1.25), wL = Math.pow(Math.max(0, -c), 1.25); // swing leg lift (0..1)
+  const crouch = Math.pow(1 - Math.abs(c), 1.5); // double-support dip
+  const bob = o.bob === undefined ? 12 : o.bob, sway = o.sway === undefined ? 9 : o.sway;
   const pose = {
-    bobY: (o.bob === undefined ? 9 : o.bob) * (0.42 - 0.42 * Math.cos(2 * ph)) + (o.baseBobY || 0),
-    torso: 0.032 * s, head: 0.028 * Math.sin(ph + 0.7) + (o.head || 0),
-    legR: [0.09 + A * s, 0.09 + kR],
-    legL: [0.09 - A * s, 0.09 + kL],
+    bobY: -bob * 0.42 * crouch + (o.baseBobY || 0),
+    bobX: -sway * c + (o.bobX || 0),
+    torso: 0.036 * c + (o.torso || 0),
+    squash: 1 - 0.012 * crouch,
+    head: -0.026 * c - 0.012 * crouch + (o.head || 0),
+    legR: [0.02 + A * wR + 0.05 * crouch, 0.04 + K * wR + 0.12 * crouch],
+    legL: [0.02 + A * wL + 0.05 * crouch, 0.04 + K * wL + 0.12 * crouch],
   };
+  if (o.lean !== undefined) pose.lean = o.lean;
   if (o.carry) {
-    pose.armL = [0.26 + 0.025 * s, 1.55]; pose.armR = [0.26 - 0.025 * s, 1.55];
-    pose.torso += 0.012 * lift;
+    pose.armL = [0.26 + 0.02 * c, 1.55]; pose.armR = [0.26 - 0.02 * c, 1.55];
+    pose.torso += 0.010 * crouch;
   } else {
-    const aA = o.armAmp === undefined ? 0.22 : o.armAmp;
-    pose.armR = [0.10 - aA * s, 0.24 + 0.18 * Math.max(0, -s)];
-    pose.armL = [0.10 + aA * s, 0.24 + 0.18 * Math.max(0, s)];
+    const aA = o.armAmp === undefined ? 0.48 : o.armAmp;
+    const fR = wL, fL = wR; // right arm forward while left leg swings, and vice versa
+    pose.armR = [0.09 + 0.16 * fR + 0.04 * wR, 0.16 + aA * fR + 0.05 * wR];
+    pose.armL = [0.09 + 0.16 * fL + 0.04 * wL, 0.16 + aA * fL + 0.05 * wL];
   }
   return Object.assign(pose, o.pose || {});
 }
@@ -592,7 +597,8 @@ export function poseSit(t, seed = 0, o = {}) {
 function lerpArr(a, b, u) { return [lerp(a[0], b[0], u), lerp(a[1], b[1], u)]; }
 export function mixPose(a, b, u) {
   const o = {};
-  for (const k of ['bobX', 'bobY', 'lean', 'torso', 'head', 'squash']) o[k] = lerp(a[k] || 0, b[k] || 0, u);
+  for (const k of ['bobX', 'bobY', 'lean', 'torso', 'head']) o[k] = lerp(a[k] || 0, b[k] || 0, u);
+  o.squash = lerp(a.squash === undefined ? 1 : a.squash, b.squash === undefined ? 1 : b.squash, u);
   for (const k of ['armL', 'armR', 'legL', 'legR']) o[k] = lerpArr(a[k] || [0, 0], b[k] || [0, 0], u);
   o.propL = u < 0.5 ? a.propL : b.propL; o.propR = u < 0.5 ? a.propR : b.propR;
   return o;
