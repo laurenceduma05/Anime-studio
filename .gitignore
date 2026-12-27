@@ -1,0 +1,11 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Rust build output (build with: cd renderer; cargo build --release)
+renderer/target/
+
+# Regenerable per-project media: renders, wav mixes, previews, QA sheets, logs
+projects/*/outputs/
+projects/*/audio/work/
+projects/*/work/

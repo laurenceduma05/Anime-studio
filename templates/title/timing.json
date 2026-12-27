@@ -1,0 +1,13 @@
+{
+  "total": 12.0,
+  "frames": 360,
+  "fps": 30,
+  "intro": 2.8,
+  "layout": {},
+  "paras": [],
+  "captions": [
+    { "t0": 3.3, "t1": 6.1, "text": "Isang bagong kuwento ang magsisimula dito.", "pi": 0 },
+    { "t0": 6.7, "t1": 9.1, "text": "Palitan ang project.json at js/shots.js.", "pi": 0 }
+  ],
+  "anchors": []
+}

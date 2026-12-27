@@ -1,0 +1,27 @@
+{
+  "slug": "template",
+  "series": "New Series",
+  "episode": 1,
+  "episodeTitle": "",
+  "nextEpisode": 2,
+  "nextTitle": "ANG SUSUNOD",
+  "titleFill": "#ffd84a",
+  "out": "outputs/template_ep1.mp4",
+  "audio": "audio/work/mix_final.wav",
+  "audioMix": { "voGainDb": 0 },
+  "audioIntro": 2.2,
+  "audioGap": 0.28,
+  "audioOutro": 2.9,
+  "actors": { "eli": "eli", "mia": "mia" },
+  "sets": "js/sets.js",
+  "rig": "/engine/js/rig.js",
+  "shots": ["js/shots.js"],
+  "nightSets": ["stage_night"],
+  "goldSets": ["stage_dawn"],
+  "grades": {
+    "stage_dawn": { "f": "saturate(1.14) contrast(1.08)", "bloom": 0.16, "tint": ["rgba(255,168,92,0.34)", "rgba(64,52,128,0.36)"] },
+    "stage_night": { "f": "saturate(1.15) contrast(1.08) brightness(1.02)", "bloom": 0.30, "tint": ["rgba(34,50,130,0.42)", "rgba(255,150,90,0.24)"] }
+  },
+  "qaTimes": [1.2, 4.5, 7.5, 10.5],
+  "qaStrip": [0.8, 1.8, 2.4, 3.6, 5.2, 6.2, 7.2, 8.2, 9.2, 10.2, 11.2]
+}
