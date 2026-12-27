@@ -298,14 +298,23 @@ function partTex(kind, part, drawFn) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
 }
-function partMesh(tex, part, pivotX, pivotY, order, mats) {
+function partMesh(tex, part, pivotX, pivotY, order, mats, seg) {
   const b = BOUNDS[part];
   const w = b[1] - b[0], h = b[3] - b[2];
   const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false });
   if (mats) mats.push(mat);
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+  const geo = seg ? new THREE.PlaneGeometry(w, h, seg[0], seg[1]) : new THREE.PlaneGeometry(w, h);
+  const m = new THREE.Mesh(geo, mat);
   m.position.set((b[0] + b[1]) / 2 - pivotX, (b[2] + b[3]) / 2 - pivotY, 0);
   m.renderOrder = order; m.frustumCulled = false;
+  if (seg) {
+    // subdivided mesh: keep base verts + design-space coords so setPose can bend hair/cloth in the wind
+    const pos = geo.attributes.position, n = pos.count;
+    const dx = new Float32Array(n), dy = new Float32Array(n);
+    for (let i = 0; i < n; i++) { dx[i] = pos.getX(i) + m.position.x + pivotX; dy[i] = pos.getY(i) + m.position.y + pivotY; }
+    m.userData.wind = { base: new Float32Array(pos.array), dx, dy };
+    pos.setUsage(THREE.DynamicDrawUsage);
+  }
   return m;
 }
 
@@ -452,10 +461,11 @@ export class Actor {
     this.shinR.add(partMesh(getStatic(kind, 'shin'), 'shin', 0, 0, 2, this.mats));
     // torso pivot at hip
     this.torso = new THREE.Group(); this.torso.position.set(0, D.HIP, 0); this.body.add(this.torso);
-    this.torso.add(partMesh(getStatic(kind, 'torso'), 'torso', 0, D.HIP, 4, this.mats));
+    this.torsoMesh = partMesh(getStatic(kind, 'torso'), 'torso', 0, D.HIP, 4, this.mats, [6, 10]);
+    this.torso.add(this.torsoMesh);
     // head
     this.head = new THREE.Group(); this.head.position.set(0, D.NECK - D.HIP, 0.02); this.torso.add(this.head);
-    this.headMesh = partMesh(getHeadTex(kind, 'neutral', 0, false, false, 0), 'head', 0, D.NECK, 8, this.mats);
+    this.headMesh = partMesh(getHeadTex(kind, 'neutral', 0, false, false, 0), 'head', 0, D.NECK, 8, this.mats, [6, 12]);
     this.head.add(this.headMesh);
     // arms
     const mkArm = (sx) => {
@@ -518,6 +528,36 @@ export class Actor {
     this.thighL.rotation.z = -lL[0]; this.shinL.rotation.z = lL[1];
     this.thighR.rotation.z = lR[0]; this.shinR.rotation.z = -lR[1];
     this.setProp('L', p.propL); this.setProp('R', p.propR);
+    this.applyWind(p.wind || 0, p.windT || 0, p.windDir === undefined ? 1 : p.windDir, p.windSeed || 0);
+  }
+  // wind: bend the top/side of the head mesh (hair + ribbon) and the lower torso mesh (skirt/cardigan/hem)
+  // with layered sine waves. Pure function of time, so random-access renders stay deterministic.
+  applyWind(amp, t, dir, seed) {
+    const A = amp * dir, ph = seed * 1.7;
+    for (const m of [this.headMesh, this.torsoMesh]) {
+      const wd = m.userData.wind; if (!wd) continue;
+      const isHead = m === this.headMesh;
+      const pos = m.geometry.attributes.position, arr = pos.array, base = wd.base, dx = wd.dx, dy = wd.dy;
+      for (let i = 0, v = 0; i < arr.length; i += 3, v++) {
+        const bx = base[i], by = base[i + 1], x = dx[v], y = dy[v];
+        let w, sx, sy;
+        if (isHead) {
+          const top = smooth((y - 712) / 82);
+          const side = smooth((Math.abs(x) - 85) / 45) * smooth((675 - y) / 90);
+          w = Math.min(1, Math.max(top, side));
+          const wave = Math.sin(t * 2.2 + ph + y * 0.016) + 0.5 * Math.sin(t * 3.9 + ph * 1.7 + x * 0.02 + y * 0.008);
+          sx = 12 * A * w * wave;
+          sy = 2.4 * A * w * Math.sin(t * 2.0 + ph + x * 0.02);
+        } else {
+          w = smooth((430 - y) / 220);
+          const wave = Math.sin(t * 2.5 + ph + y * 0.022 + x * 0.012) + 0.5 * Math.sin(t * 4.1 + ph * 1.3 + x * 0.025);
+          sx = 15 * A * w * wave;
+          sy = 1.8 * A * w * Math.sin(t * 2.1 + ph + y * 0.03);
+        }
+        arr[i] = bx + sx; arr[i + 1] = by + sy;
+      }
+      pos.needsUpdate = true;
+    }
   }
   setProp(side, prop) {
     const pm = this.props[side];
@@ -552,6 +592,7 @@ export function poseStand(t, seed = 0, o = {}) {
     bobY: br * 1.6, torso: 0.012 * br, head: 0.02 * Math.sin(t * 0.8 + seed) + (o.head || 0),
     armL: [0.09 + 0.025 * br, 0.16], armR: [0.09 + 0.025 * br, 0.16],
     legL: [0.02, 0.04], legR: [0.02, 0.04],
+    wind: o.wind === undefined ? 0.55 : o.wind, windT: t, windDir: o.windDir === undefined ? 1 : o.windDir, windSeed: seed,
   }, o.pose || {});
 }
 // front-facing walk cycle (v3): one stance leg stays planted straight, the swing leg lifts with a knee fold,
@@ -572,6 +613,7 @@ export function poseWalk(t, o = {}) {
     head: -0.026 * c - 0.012 * crouch + (o.head || 0),
     legR: [0.02 + A * wR + 0.05 * crouch, 0.04 + K * wR + 0.12 * crouch],
     legL: [0.02 + A * wL + 0.05 * crouch, 0.04 + K * wL + 0.12 * crouch],
+    wind: o.wind === undefined ? 1.0 : o.wind, windT: t, windDir: o.windDir === undefined ? 1 : o.windDir, windSeed: o.windSeed === undefined ? 0 : o.windSeed,
   };
   if (o.lean !== undefined) pose.lean = o.lean;
   if (o.carry) {
@@ -591,13 +633,14 @@ export function poseSit(t, seed = 0, o = {}) {
     bobY: -100 + br * 1.2 + (o.bobY || 0), torso: 0.01 * br,
     legR: [1.2 + (o.kneeLag || 0), 1.08], legL: [1.2 + (o.kneeLag || 0), 1.08],
     armL: [0.22, 0.9 + 0.04 * br], armR: [0.22, 0.9 - 0.04 * br], head: 0.02 * Math.sin(t * 0.8 + seed),
+    wind: o.wind === undefined ? 0.35 : o.wind, windT: t, windDir: o.windDir === undefined ? 1 : o.windDir, windSeed: seed,
   };
   return Object.assign(pose, o.pose || {});
 }
 function lerpArr(a, b, u) { return [lerp(a[0], b[0], u), lerp(a[1], b[1], u)]; }
 export function mixPose(a, b, u) {
   const o = {};
-  for (const k of ['bobX', 'bobY', 'lean', 'torso', 'head']) o[k] = lerp(a[k] || 0, b[k] || 0, u);
+  for (const k of ['bobX', 'bobY', 'lean', 'torso', 'head', 'wind', 'windT', 'windDir', 'windSeed']) o[k] = lerp(a[k] || 0, b[k] || 0, u);
   o.squash = lerp(a.squash === undefined ? 1 : a.squash, b.squash === undefined ? 1 : b.squash, u);
   for (const k of ['armL', 'armR', 'legL', 'legR']) o[k] = lerpArr(a[k] || [0, 0], b[k] || [0, 0], u);
   o.propL = u < 0.5 ? a.propL : b.propL; o.propR = u < 0.5 ? a.propR : b.propR;

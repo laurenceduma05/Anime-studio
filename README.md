@@ -25,7 +25,7 @@ engine/                 generic runtime (shared by every project)
   js/main.js            director: loads /project/project.json + timing.json, builds sets + actors, runs SHOTS, grades, captions
   js/project.js         PROJECT metadata (filled from project.json)
   js/timing.js          TD.data, SHOTS[], caption/word helpers (talk, speaking, P/W/We/Q)
-  js/rig.js             ink actor rig: makeActor('eli'|'mia'|'bea'|'doc'), poseStand/Walk/Sit, mixPose, blinkAt
+  js/rig.js             ink actor rig: makeActor('eli'|'mia'|'bea'|'doc'), poseStand/Walk/Sit, mixPose, blinkAt, hair/cloth wind
   js/fx.js              2D overlay FX: titleText, hearts, sparkle, bubbles, rain, petals, ...
   js/camera.js          camera rig math: orbit(keys, lt) driver + traumaShake(t, trauma) smooth noise
   js/util.js            math + three.js kit (Kit, makeSky, glowSprite, canvasTex, ...)
@@ -79,6 +79,7 @@ Then edit, in your project folder:
   - `A.shake(trauma)` — trauma-based impact shake (trauma² falloff, smooth Perlin-style noise, camera-space x/y/yaw/pitch/roll; call per frame with your decaying value)
   - `A.zoom(z, x, y)` — 2D punch-in zoom around a screen focus point (e.g. `A.proj(...)` of the impact spot)
   - `A.show('eli', x, y, z)` returns actor (`setPose`, `face(expr, mouth, blink)`), `A.hide('eli')`
+  - wind is on by default in `poseStand`/`poseWalk`/`poseSit` (hair, ribbon, skirt/cardigan hems sway); tune with `poseStand(t, seed, { wind: 0.55, windDir: 1 })` or `poseWalk(t, { wind: 1.1, windSeed: 0.3 })`, `wind: 0` turns it off
   - `A.ov(g => {...})` 2D overlay (use `titleText`, `floatHearts`, ...), `A.fade(a)`, `A.flash(a)`, `A.rain(a, heavy)`, `A.petals(a)`
   - strings: `PROJECT.series`, `PROJECT.episode`, `PROJECT.nextEpisode`, `PROJECT.nextTitle`, `PROJECT.titleFill`
 - Imports inside project js must be absolute engine paths: `/engine/js/timing.js`, `/engine/js/rig.js`, `/engine/js/util.js`, `/engine/js/fx.js`, `/engine/js/project.js`.

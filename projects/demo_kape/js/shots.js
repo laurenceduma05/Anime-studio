@@ -38,21 +38,25 @@ SHOTS.push({
   }
 });
 
-// ---- 2. dawn tracking walk: low-angle orbit follows the hero across (2.8 - 6.4s) ----
+// ---- 2. dawn tracking walk: low-angle orbit follows both heroes across, hair + clothes in the wind (2.8 - 6.4s) ----
 const walkX = (lt) => lerp(-1.75, 0.25, smooth(seg(lt, 0.25, 3.0)));
+const miaWalkX = (lt) => walkX(lt) - 0.72;
 SHOTS.push({
   t0: 2.8, t1: 6.4, set: 'stage_dawn', name: 'dawn tracking walk',
   run(lt, t, u, dur, A) {
     A.orbit(lt, [
-      [0, walkX(0) * 0.9, 0.98, 0.35, -0.30, -0.07, 5.8, 38, -0.02],
-      [1.4, walkX(1.4) * 0.9, 0.92, 0.35, -0.14, -0.04, 5.4, 36.5, -0.01],
-      [2.9, walkX(2.9) * 0.9, 0.90, 0.35, 0.06, 0.01, 5.0, 35, 0],
-      [3.6, 0.16, 0.92, 0.35, 0.14, 0.03, 4.9, 35, 0],
+      [0, walkX(0) - 0.36, 0.98, 0.35, -0.26, -0.06, 6.6, 38.5, -0.015],
+      [1.4, walkX(1.4) - 0.36, 0.92, 0.35, -0.12, -0.03, 6.2, 37, -0.008],
+      [2.9, walkX(2.9) - 0.36, 0.90, 0.35, 0.05, 0.01, 5.8, 36, 0],
+      [3.6, -0.04, 0.92, 0.35, 0.12, 0.03, 5.6, 36, 0],
     ]);
     const wa = 1 - smooth(seg(lt, 2.95, 3.45));
     const eli = A.show('eli', walkX(lt), 0, 0.4);
-    eli.setPose(mixPose(poseStand(t, 0.3), poseWalk(t, { speed: 1.12, legAmp: 0.38, bob: 12, lean: -0.025 }), wa));
+    eli.setPose(mixPose(poseStand(t, 0.3), poseWalk(t, { speed: 1.12, legAmp: 0.38, bob: 12, lean: -0.025, wind: 1.1, windSeed: 0.3 }), wa));
     face(eli, lt < 1.7 ? 'smile' : 'happy', t, 0.3);
+    const mia = A.show('mia', miaWalkX(lt), 0, 0.55);
+    mia.setPose(mixPose(poseStand(t, 1.1), poseWalk(t, { speed: 1.12, phase: 1.0, legAmp: 0.34, bob: 10, lean: -0.018, wind: 1.15, windSeed: 1.1 }), wa));
+    face(mia, lt < 1.9 ? 'smile' : 'happy', t, 0.62);
     A.ov((g) => fireflies(g, t, 14, 0.5));
     A.fade(1 - smooth(seg(lt, 0, 0.4)));
   }
