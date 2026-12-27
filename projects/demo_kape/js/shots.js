@@ -44,10 +44,10 @@ SHOTS.push({
   t0: 2.8, t1: 6.4, set: 'stage_dawn', name: 'dawn tracking walk',
   run(lt, t, u, dur, A) {
     A.orbit(lt, [
-      [0, walkX(0) * 0.55, 1.12, 0.35, -0.42, -0.10, 5.5, 39, -0.025],
-      [1.4, walkX(1.4) * 0.55, 1.10, 0.35, -0.22, -0.06, 5.0, 37, -0.012],
-      [2.9, walkX(2.9) * 0.55, 1.12, 0.35, 0.10, 0.02, 4.4, 34, 0],
-      [3.6, 0.12, 1.14, 0.35, 0.20, 0.04, 4.2, 34, 0],
+      [0, walkX(0) * 0.9, 0.98, 0.35, -0.30, -0.07, 5.8, 38, -0.02],
+      [1.4, walkX(1.4) * 0.9, 0.92, 0.35, -0.14, -0.04, 5.4, 36.5, -0.01],
+      [2.9, walkX(2.9) * 0.9, 0.90, 0.35, 0.06, 0.01, 5.0, 35, 0],
+      [3.6, 0.16, 0.92, 0.35, 0.14, 0.03, 4.9, 35, 0],
     ]);
     const wa = 1 - smooth(seg(lt, 2.95, 3.45));
     const eli = A.show('eli', walkX(lt), 0, 0.4);
@@ -63,8 +63,8 @@ SHOTS.push({
   t0: 6.4, t1: 8.8, set: 'stage_dawn', name: 'hero close-up orbit',
   run(lt, t, u, dur, A) {
     A.orbit(lt, [
-      [0, 0.18, 1.46, 0.42, 0.46, 0.05, 3.35, 33, -0.02],
-      [2.4, 0.24, 1.42, 0.42, 0.14, 0.03, 2.95, 31, 0],
+      [0, 0.24, 1.42, 0.42, 0.40, 0.05, 3.95, 33, -0.02],
+      [2.4, 0.27, 1.38, 0.42, 0.12, 0.03, 3.55, 32, 0],
     ]);
     A.shake(0.15);
     const r = smooth(seg(lt, 0.7, 1.6)) * (1 - 0.1 * smooth(seg(lt, 1.9, 2.4)));
@@ -92,10 +92,10 @@ SHOTS.push({
   t0: 8.8, t1: 11.6, set: 'stage_night', name: 'night reveal crane',
   run(lt, t, u, dur, A) {
     A.orbit(lt, [
-      [0, 0.55, 3.3, -2.4, 0.34, -0.16, 4.6, 40, 0.03],
-      [1.15, 0.25, 2.2, -0.6, 0.18, -0.02, 5.6, 38, 0.012],
-      [2.15, 0.02, 1.3, 0.45, 0.0, 0.09, 6.3, 36, 0],
-      [2.8, 0.02, 1.28, 0.45, -0.03, 0.10, 6.2, 36, 0],
+      [0, 0.55, 3.2, -2.4, 0.32, -0.14, 4.6, 40, 0.025],
+      [0.7, 0.22, 2.1, -0.5, 0.16, -0.01, 5.7, 38, 0.01],
+      [1.35, 0.02, 1.10, 0.45, 0.0, 0.07, 6.5, 36, 0],
+      [2.8, 0.02, 1.08, 0.45, -0.03, 0.08, 6.4, 36, 0],
     ]);
     const eli = A.show('eli', -0.36, 0, 0.45);
     const wave = smooth(seg(lt, 1.5, 2.1));
@@ -117,9 +117,9 @@ SHOTS.push({
   t0: 11.6, t1: 14.0, set: 'stage_night', name: 'cup clink impact',
   run(lt, t, u, dur, A) {
     A.orbit(lt, [
-      [0, 0.05, 1.32, 0.5, 0.34, 0.02, 3.2, 36, 0.015],
-      [1.1, 0.05, 1.34, 0.5, 0.06, 0.05, 3.0, 35, 0],
-      [2.4, 0.05, 1.34, 0.5, -0.14, 0.08, 2.85, 34, 0],
+      [0, 0.06, 1.48, 0.5, 0.30, 0.03, 4.8, 36, 0.012],
+      [1.1, 0.06, 1.50, 0.5, 0.06, 0.05, 4.6, 35, 0],
+      [2.4, 0.06, 1.50, 0.5, -0.12, 0.07, 4.4, 35, 0],
     ]);
     const up = smooth(seg(lt, 0.15, 1.05)) * (1 - 0.4 * smooth(seg(lt, 1.6, 2.3)));
     const hit = smooth(seg(lt, 1.06, 1.14)) * (1 - smooth(seg(lt, 1.14, 1.9)));
@@ -140,7 +140,7 @@ SHOTS.push({
     // impact: quick punch-in on the cups, white flash, trauma shake decaying
     const pr = A.proj(0.04, 1.46, 0.5);
     const punch = smooth(seg(lt, 1.08, 1.2)) * (1 - smooth(seg(lt, 1.24, 1.95)));
-    A.zoom(1 + 0.11 * punch, pr.x, pr.y);
+    A.zoom(1 + 0.05 * punch, pr.x, pr.y);
     A.flash(0.24 * smooth(seg(lt, 1.08, 1.15)) * (1 - smooth(seg(lt, 1.15, 1.5))));
     A.shake(0.62 * hit);
     A.ov((g) => {
@@ -161,8 +161,8 @@ SHOTS.push({
   t0: 14.0, t1: 16.8, set: 'stage_night', name: 'night orbit sweep',
   run(lt, t, u, dur, A) {
     A.orbit(lt, [
-      [0, 0.0, 1.3, 0.5, -0.42, 0.05, 6.0, 38, 0],
-      [2.8, 0.0, 1.22, 0.5, 0.30, 0.16, 5.2, 35, 0],
+      [0, 0.0, 1.05, 0.5, -0.40, 0.04, 6.2, 38, 0],
+      [2.8, 0.0, 1.00, 0.5, 0.28, 0.13, 5.7, 36, 0],
     ]);
     const eli = A.show('eli', -0.38, 0, 0.45);
     eli.setPose(poseStand(t, 0.3, { pose: { head: 0.04 * Math.sin(t * 1.1), armR: [1.75 + 0.16 * Math.sin(t * 7), 0.3] } }));
@@ -184,8 +184,8 @@ SHOTS.push({
   t0: 16.8, t1: 20.0, set: 'stage_night', name: 'end card orbit',
   run(lt, t, u, dur, A) {
     A.orbit(lt, [
-      [0, 0.0, 2.08, 0.2, 0.24, 0.12, 6.8, 38, 0],
-      [3.2, 0.0, 1.98, 0.2, -0.10, 0.16, 6.2, 36, 0],
+      [0, 0.0, 2.02, 0.2, 0.24, 0.12, 6.75, 38, 0],
+      [3.2, 0.0, 1.92, 0.2, -0.10, 0.16, 6.1, 36, 0],
     ]);
     const eli = A.show('eli', -0.42, 0, 0.4);
     eli.setPose(poseStand(t, 0.3, { pose: { head: 0.03 * Math.sin(t * 1.1), armR: [1.75 + 0.12 * Math.sin(t * 6), 0.3] } }));
@@ -204,9 +204,9 @@ SHOTS.push({
       if (a2 > 0.01) {
         g.globalAlpha = a2;
         const sc = 0.9 + 0.1 * backOut(clamp01((lt - 0.75) / 0.6));
-        titleText(g, 'ABANGAN', 540, 850, 66, { scale: sc, maxW: 700, fill: '#ffffff', stroke: '#12101e', lw: 12 });
-        titleText(g, 'EPISODE ' + (PROJECT.nextEpisode || ((PROJECT.episode || 1) + 1)), 540, 1000, 128, { scale: sc, maxW: 900, fill: FILL(), stroke: '#12101e', lw: 20, shadow: 'rgba(0,0,0,0.6)', shY: 12 });
-        titleText(g, String(PROJECT.nextTitle || '').toUpperCase(), 540, 1140, 88, { scale: sc, maxW: 920, fill: '#ffffff', stroke: '#12101e', lw: 14 });
+        titleText(g, 'ABANGAN', 540, 820, 66, { scale: sc, maxW: 700, fill: '#ffffff', stroke: '#12101e', lw: 12 });
+        titleText(g, 'EPISODE ' + (PROJECT.nextEpisode || ((PROJECT.episode || 1) + 1)), 540, 970, 128, { scale: sc, maxW: 900, fill: FILL(), stroke: '#12101e', lw: 20, shadow: 'rgba(0,0,0,0.6)', shY: 12 });
+        titleText(g, String(PROJECT.nextTitle || '').toUpperCase(), 540, 1110, 88, { scale: sc, maxW: 920, fill: '#ffffff', stroke: '#12101e', lw: 14 });
       }
       g.globalAlpha = 1;
     });
