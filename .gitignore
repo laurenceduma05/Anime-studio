@@ -9,3 +9,7 @@ renderer/target/
 projects/*/outputs/
 projects/*/audio/work/
 projects/*/work/
+
+# Unpublished local projects
+projects/bente_pesos/
+projects/kangkong/

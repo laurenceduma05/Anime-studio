@@ -25,7 +25,7 @@ engine/                 generic runtime (shared by every project)
   js/main.js            director: loads /project/project.json + timing.json, builds sets + actors, runs SHOTS, grades, captions
   js/project.js         PROJECT metadata (filled from project.json)
   js/timing.js          TD.data, SHOTS[], caption/word helpers (talk, speaking, P/W/We/Q)
-  js/rig.js             ink actor rig: makeActor('eli'|'mia'|'bea'|'doc'), poseStand/Walk/Sit, mixPose, blinkAt, hair/cloth wind
+  js/rig.js             ink actor rig: makeActor('eli'|'mia'|'bea'|'doc'|'ina'|'anak'|'anak_older'|'jinnie_bata'|'domeng'|'domeng_maayos'|'ising'|'jinnie'|'jinnie_guro'), poseStand/Walk/Sit/Cry/Laugh, mixPose, blinkAt, hair/cloth wind
   js/fx.js              2D overlay FX: titleText, hearts, sparkle, bubbles, rain, petals, ...
   js/camera.js          camera rig math: orbit(keys, lt) driver + traumaShake(t, trauma) smooth noise
   js/util.js            math + three.js kit (Kit, makeSky, glowSprite, canvasTex, ...)
@@ -89,7 +89,7 @@ Then edit, in your project folder:
 1. Drop ElevenLabs parts as `audio/source/*.mp3` (numeric order).
 2. `powershell -File tools\build_vo.ps1 -Project <slug>` → `audio/work/vo_full.wav`, `vo16k.wav`, `audio_layout.json` (intro 2.2s, gap 0.28s, outro 2.9s; override via `-Intro -Gap -Outro` or `project.json` `audioIntro/audioGap/audioOutro`).
 3. Align words with whisper (WSL side, `tools\whisper.sh`) into `timing.json` (see `projects/pitong_taon/tools/align_ep1.py` as the reference aligner; captions are `timing.json.captions`).
-4. Optional SFX bed: set `project.json.audioMix.sfx` (`voGainDb` too), then `powershell -File tools\mix_audio.ps1 -Project <slug>` → `audio/work/mix_final.wav` + ebur128 printout.
+4. Optional SFX bed and/or background music: set `project.json.audioMix.sfx` (`voGainDb` too) and `audioMix.bgm` + `audioMix.bgmGainDb` (BGM trimmed to total, 1.2s fade-in, 3.5s fade-out), then `powershell -File tools\mix_audio.ps1 -Project <slug>` → `audio/work/mix_final.wav` + ebur128 printout.
 
 `timing.json` minimal shape:
 

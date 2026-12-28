@@ -112,23 +112,26 @@ function drawCaptions(t) {
     if (t >= c.t0 && t < c.t1) {
       const pop = 1 + 0.05 * (1 - (1 - Math.pow(1 - clamp01((t - c.t0) / 0.12), 3)));
       ctx2d.save();
-      ctx2d.font = '74px "Arial Black", "Arial Bold", Arial, sans-serif';
       ctx2d.textAlign = 'center'; ctx2d.textBaseline = 'middle';
-      let lines = [c.text];
-      if (ctx2d.measureText(c.text).width > 920) {
-        const ws = c.text.split(' '); let bst = null;
-        for (let k = 1; k < ws.length; k++) {
-          const a = ws.slice(0, k).join(' '), b = ws.slice(k).join(' ');
-          const d = Math.abs(ctx2d.measureText(a).width - ctx2d.measureText(b).width);
-          if (!bst || d < bst.d) bst = { a, b, d };
+      // word-wrap up to 3 balanced lines and shrink the font until every line fits the safe width
+      const MAXW = 940, words = c.text.split(' '); let fs = 74, lines;
+      for (;;) {
+        ctx2d.font = fs + 'px "Arial Black", "Arial Bold", Arial, sans-serif';
+        lines = []; let cur = '';
+        for (const w of words) {
+          const t = cur ? cur + ' ' + w : w;
+          if (cur && ctx2d.measureText(t).width > MAXW) { lines.push(cur); cur = w; } else cur = t;
         }
-        if (bst) lines = [bst.a, bst.b];
+        if (cur) lines.push(cur);
+        if ((lines.length <= 3 && lines.every(l => ctx2d.measureText(l).width <= MAXW)) || fs <= 42) break;
+        fs -= 4;
       }
+      const lh = fs * 1.14;
       ctx2d.translate(540, 1624); ctx2d.scale(pop, pop);
       ctx2d.lineJoin = 'round'; ctx2d.miterLimit = 2;
       for (let pass = 0; pass < 3; pass++) {
         for (let i = 0; i < lines.length; i++) {
-          const yy = (i - (lines.length - 1) / 2) * 84;
+          const yy = (i - (lines.length - 1) / 2) * lh;
           if (pass === 0) { ctx2d.fillStyle = 'rgba(0,0,0,0.5)'; ctx2d.fillText(lines[i], 4, yy + 7); }
           else if (pass === 1) { ctx2d.strokeStyle = '#000000'; ctx2d.lineWidth = 20; ctx2d.strokeText(lines[i], 0, yy); ctx2d.lineWidth = 18; ctx2d.strokeText(lines[i], 0, yy); }
           else { ctx2d.fillStyle = '#ffffff'; ctx2d.fillText(lines[i], 0, yy); }
